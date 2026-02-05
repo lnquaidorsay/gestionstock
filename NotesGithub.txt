@@ -1,0 +1,183 @@
+comment corriger cette erreur github lors du push git push -u origin main
+remote: Invalid username or token. Password authentication is not supported for Git operations.
+fatal: Authentication failed for 'https://github.com/lnquaidorsay/gestionstock.git/'
+
+Cette erreur n’est pas un bug Git, mais un problème d’authentification GitHub. Depuis 2021, GitHub n’accepte plus les mots de passe pour les opérations Git via HTTPS.
+
+L’erreur clé est :
+
+Password authentication is not supported for Git operations
+
+Voici les solutions correctes, de la plus courante à la plus propre.
+
+✅ Solution 1 — Utiliser un Personal Access Token (PAT) (HTTPS)
+1️⃣ Générer un token sur GitHub
+
+Va sur : Settings → Developer settings → Personal access tokens
+
+Clique sur Generate new token (classic)
+
+Coche au minimum :
+
+✅ repo
+
+Génère le token et copie-le immédiatement (il ne sera plus visible)
+
+2️⃣ Utiliser le token lors du git push
+
+Refais simplement :
+
+git push -u origin main
+
+Username → ton nom d’utilisateur GitHub (lnquaidorsay)
+
+Password → le token (PAS ton mot de passe GitHub)
+
+👉 Le token remplace le mot de passe.
+
+3️⃣ (Optionnel mais recommandé) Sauvegarder le token
+git config --global credential.helper store
+
+Ou plus sécurisé :
+
+git config --global credential.helper cache
+✅ Solution 2 — Passer à SSH (méthode la plus propre)
+1️⃣ Vérifier si tu as déjà une clé SSH
+ls ~/.ssh
+
+Si tu vois id_rsa.pub ou id_ed25519.pub, tu peux l’utiliser.
+
+2️⃣ Créer une clé SSH (si nécessaire)
+ssh-keygen -t ed25519 -C "ton_email@example.com"
+
+Puis ajoute la clé publique à GitHub :
+
+Settings → SSH and GPG keys → New SSH key
+
+3️⃣ Changer l’URL du dépôt vers SSH
+git remote set-url origin git@github.com:lnquaidorsay/gestionstock.git
+
+Puis :
+
+git push -u origin main
+❌ Ce qui ne marche plus
+
+❌ Mot de passe GitHub via HTTPS
+
+❌ Refaire le push sans changer l’authentification
+
+🔎 Résumé rapide
+Méthode	Recommandation
+HTTPS + Token	✅ Simple et rapide
+SSH	⭐ Meilleure pratique
+Mot de passe	❌ Impossible
+
+Si tu veux, je peux :
+
+vérifier ton git remote -v
+
+t’aider à nettoyer les anciens credentials
+
+t’expliquer quelle méthode choisir selon ton OS (Windows / Linux / Mac)
+
+voici ce que me donne la commande pour passer en ssh $ ls ~/.ssh
+known_hosts
+
+Tu n’as pas encore de clé SSH (tu n’as que known_hosts). Donc il faut générer une clé, l’ajouter à GitHub, puis basculer le remote en SSH.
+
+1) Générer une clé SSH (ed25519)
+
+Remplace l’email par celui de ton compte GitHub :
+
+ssh-keygen -t ed25519 -C "ton_email@domaine.com"
+
+Quand ça te demande :
+
+Enter file in which to save the key → appuie sur Entrée (chemin par défaut)
+
+Enter passphrase → tu peux en mettre une (recommandé) ou laisser vide
+
+Ensuite vérifie :
+
+ls ~/.ssh
+
+Tu devrais voir au minimum :
+
+id_ed25519
+
+id_ed25519.pub
+
+2) Démarrer l’agent SSH et ajouter la clé
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519
+3) Copier la clé publique
+cat ~/.ssh/id_ed25519.pub
+
+Copie tout ce que ça affiche (ça commence par ssh-ed25519).
+
+4) Ajouter la clé dans GitHub
+
+GitHub → Settings → SSH and GPG keys → New SSH key
+
+Title : ce que tu veux (ex: “Laptop”)
+
+Key : colle la clé publique
+
+5) Passer ton dépôt en SSH
+
+Dans ton repo local :
+
+git remote set-url origin git@github.com:lnquaidorsay/gestionstock.git
+git remote -v
+
+Tu dois voir git@github.com:lnquaidorsay/gestionstock.git en fetch/push.
+
+6) Tester la connexion SSH
+ssh -T git@github.com
+
+Tu dois obtenir un message du style “Hi <username>! You’ve successfully authenticated…”
+
+7) Push
+git push -u origin main
+Si tu es sous Windows (Git Bash)
+
+Ça marche pareil, mais parfois il faut aussi activer le service ssh-agent. Si tu me dis ton OS (Linux/Mac/Windows) et le résultat de ssh -T git@github.com, je te donne l’étape exacte si ça bloque.
+
+Que dois copier pour ajouter sur github comme clé publique  cat ~/.ssh/id_ed25519.pub
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHyEPsoBwZftLmQfveOx4DjpAYrGfMaeL8c8VmAM1vQp jrlelonyaka@gmail.com
+
+👉 Tu dois copier toute la ligne, exactement comme elle apparaît, du début à la fin.
+
+Dans ton cas :
+
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHyEPsoBwZftLmQfveOx4DjpAYrGfMaeL8c8VmAM1vQp jrlelonyaka@gmail.com
+
+✔ Oui → copie ssh-ed25519 + la longue chaîne + l’email
+✔ Oui → tout sur une seule ligne
+❌ Non → ne coupe rien
+❌ Non → ne rajoute rien
+
+⚠️ Très important
+
+Ce que tu as montré = clé publique → OK de la partager
+⚠️ Ne partage jamais ce fichier :
+
+~/.ssh/id_ed25519
+
+(c’est la clé privée)
+
+📌 Ensuite sur GitHub
+
+Dans New SSH key :
+
+Title → ce que tu veux (ex : PC maison)
+
+Key → colle toute la ligne
+
+Puis sauvegarde.
+
+Ensuite tu pourras tester avec :
+
+ssh -T git@github.com
+
+Si tu veux, colle-moi le résultat du test SSH et je te confirme que tout est OK avant le push.
