@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5434/gestion_stock_dev
+    username: user
+    password: password
+    driver-class-name: org.postgresql.Driver

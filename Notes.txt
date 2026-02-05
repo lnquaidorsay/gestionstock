@@ -1,0 +1,75 @@
+Jean Robert, je vais vous expliquer en détail le rôle de chaque ligne du fichier Liquibase add-uuid-columns.xml que je vous ai proposé, et comment cela s'articule avec vos entités existantes.
+
+1. Explication du fichier add-uuid-columns.xml
+Structure générale
+xml
+Copier
+
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+
+<?xml version="1.0" encoding="UTF-8"?> : Déclaration XML standard.
+databaseChangeLog : Élément racine de Liquibase. Il définit les namespaces XML nécessaires pour valider le fichier.
+
+ChangeSet pour utilisateur
+xml
+Copier
+
+<changeSet id="2" author="jeanrobertlelo">
+    <preConditions onFail="MARK_RAN">
+        <not>
+            <columnExists tableName="utilisateur" columnName="id_utilisateur"/>
+        </not>
+    </preConditions>
+    <addColumn tableName="utilisateur">
+        <column name="id_utilisateur" type="uuid" defaultValueComputed="gen_random_uuid()">
+            <constraints nullable="false" unique="true"/>
+        </column>
+    </addColumn>
+</changeSet>
+
+
+changeSet : Un ensemble de modifications à appliquer à la base de données. Chaque changeSet a un identifiant unique (id) et un auteur (author).
+preConditions : Conditions préalables pour exécuter ce changeSet. Ici, on vérifie que la colonne id_utilisateur n'existe pas déjà.
+
+onFail="MARK_RAN" : Si la condition échoue (la colonne existe déjà), le changeSet est marqué comme exécuté sans appliquer les modifications.
+not : Inverse la condition.
+columnExists : Vérifie si la colonne id_utilisateur existe dans la table utilisateur.
+
+addColumn : Ajoute une colonne à une table existante.
+
+column : Définit la colonne à ajouter.
+
+name : Nom de la colonne (id_utilisateur).
+type : Type de la colonne (uuid).
+defaultValueComputed : Valeur par défaut calculée (gen_random_uuid() génère un UUID aléatoire).
+constraints : Contraintes de la colonne.
+
+nullable="false" : La colonne ne peut pas être NULL.
+unique="true" : La colonne doit avoir des valeurs uniques.
+
+
+docker compose -f postgresql.yml up -d
+
+docker compose -f postgresql.yml down -v
+
+
+# 1. Stoppe tout (au cas où)
+docker stop $(docker ps -aq)
+
+# 2. Supprime tous les conteneurs
+docker rm -f $(docker ps -aq)
+
+# 3. Nettoie les volumes, images inutilisées, etc.
+docker system prune -a --volumes -f
+
+# 4. Va dans le dossier avec ton docker-compose.yml
+cd chemin/vers/ton/projet
+
+# 5. Redémarre proprement
+docker-compose up -d

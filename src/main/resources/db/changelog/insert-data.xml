@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+<changeSet id="2" author="jeanrobertlelo">
+    <insert tableName="utilisateur">
+        <column name="username" value="admin"/>
+        <column name="password" value="$2a$10$N9qo8uLOickgx2ZMRZoMy.MrZjAYPhz7X0YN/9X6BuLvQQf7JzDdOe"/> <!-- Mot de passe : admin -->
+        <column name="role" value="ADMIN"/>
+    </insert>
+    <insert tableName="utilisateur">
+        <column name="username" value="vendeur"/>
+        <column name="password" value="$2a$10$N9qo8uLOickgx2ZMRZoMy.MrZjAYPhz7X0YN/9X6BuLvQQf7JzDdOe"/> <!-- Mot de passe : vendeur -->
+        <column name="role" value="VENDEUR"/>
+    </insert>
+</changeSet>
+</databaseChangeLog>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+<changeSet id="1" author="jeanrobertlelo">
+    <createTable tableName="utilisateur">
+        <column name="id" type="bigint" autoIncrement="true">
+            <constraints primaryKey="true" nullable="false"/>
+        </column>
+        <column name="id_utilisateur" type="uuid" defaultValueComputed="gen_random_uuid()">
+            <constraints nullable="false" unique="true"/>
+        </column>
+        <column name="username" type="varchar(80)">
+            <constraints nullable="false" unique="true"/>
+        </column>
+        <column name="password" type="varchar(255)">
+            <constraints nullable="false"/>
+        </column>
+        <column name="role" type="varchar(20)">
+            <constraints nullable="false"/>
+        </column>
+        <column name="enabled" type="boolean" defaultValue="true">
+            <constraints nullable="false"/>
+        </column>
+    </createTable>
+
+    <createTable tableName="client">
+        <column name="id" type="bigint" autoIncrement="true">
+            <constraints primaryKey="true" nullable="false"/>
+        </column>
+        <column name="id_client" type="uuid" defaultValueComputed="gen_random_uuid()">
+            <constraints nullable="false"/>
+        </column>
+        <column name="nom" type="varchar(120)">
+            <constraints nullable="false"/>
+        </column>
+        <column name="email" type="varchar(160)"/>
+        <column name="telephone" type="varchar(30)"/>
+        <column name="adresse" type="varchar(255)"/>
+    </createTable>
+
+    <createTable tableName="produit">
+        <column name="id" type="bigint" autoIncrement="true">
+            <constraints primaryKey="true" nullable="false"/>
+        </column>
+        <column name="id_produit" type="uuid" defaultValueComputed="gen_random_uuid()">
+            <constraints nullable="false"/>
+        </column>
+        <column name="nom" type="varchar(30)">
+            <constraints nullable="false"/>
+        </column>
+        <column name="categorie" type="varchar(30)">
+            <constraints nullable="false"/>
+        </column>
+        <column name="prix" type="decimal(12, 2)">
+            <constraints nullable="false"/>
+        </column>
+        <column name="stock_disponible" type="integer">
+            <constraints nullable="false"/>
+        </column>
+        <column name="seuil_alerte" type="integer" defaultValue="10">
+            <constraints nullable="false"/>
+        </column>
+    </createTable>
+
+    <createTable tableName="commande">
+        <column name="id" type="bigint" autoIncrement="true">
+            <constraints primaryKey="true" nullable="false"/>
+        </column>
+        <column name="id_commande" type="uuid" defaultValueComputed="gen_random_uuid()">
+            <constraints nullable="false"/>
+        </column>
+        <column name="date_creation" type="timestamp">
+            <constraints nullable="false"/>
+        </column>
+        <column name="statut" type="varchar(20)">
+            <constraints nullable="false"/>
+        </column>
+        <column name="total" type="decimal(14, 2)">
+            <constraints nullable="false"/>
+        </column>
+        <column name="client_id" type="bigint">
+            <constraints nullable="false" foreignKeyName="fk_commande_client" referencedTableName="client" referencedColumnNames="id"/>
+        </column>
+        <column name="vendeur_id" type="bigint">
+            <constraints nullable="false" foreignKeyName="fk_commande_vendeur" referencedTableName="utilisateur" referencedColumnNames="id"/>
+        </column>
+    </createTable>
+
+    <createTable tableName="ligne_commande">
+        <column name="id" type="bigint" autoIncrement="true">
+            <constraints primaryKey="true" nullable="false"/>
+        </column>
+        <column name="id_ligne_commande" type="uuid" defaultValueComputed="gen_random_uuid()">
+            <constraints nullable="false"/>
+        </column>
+        <column name="quantite" type="integer">
+            <constraints nullable="false"/>
+        </column>
+        <column name="prix_unitaire" type="decimal(12, 2)">
+            <constraints nullable="false"/>
+        </column>
+        <column name="total_ligne" type="decimal(14, 2)">
+            <constraints nullable="false"/>
+        </column>
+        <column name="commande_id" type="bigint">
+            <constraints nullable="false" foreignKeyName="fk_ligne_commande_commande" referencedTableName="commande" referencedColumnNames="id"/>
+        </column>
+        <column name="produit_id" type="bigint">
+            <constraints nullable="false" foreignKeyName="fk_ligne_commande_produit" referencedTableName="produit" referencedColumnNames="id"/>
+        </column>
+    </createTable>
+</changeSet>
+</databaseChangeLog>

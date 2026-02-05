@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+    <changeSet id="2" author="jeanrobertlelo">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="utilisateur" columnName="id_utilisateur"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="utilisateur">
+            <column name="id_utilisateur" type="uuid" defaultValueComputed="gen_random_uuid()">
+                <constraints nullable="false" unique="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="3" author="jeanrobertlelo">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="client" columnName="id_client"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="client">
+            <column name="id_client" type="uuid" defaultValueComputed="gen_random_uuid()">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="4" author="jeanrobertlelo">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="produit" columnName="id_produit"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="produit">
+            <column name="id_produit" type="uuid" defaultValueComputed="gen_random_uuid()">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="5" author="jeanrobertlelo">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="commande" columnName="id_commande"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="commande">
+            <column name="id_commande" type="uuid" defaultValueComputed="gen_random_uuid()">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="6" author="jeanrobertlelo">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="ligne_commande" columnName="id_ligne_commande"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="ligne_commande">
+            <column name="id_ligne_commande" type="uuid" defaultValueComputed="gen_random_uuid()">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>
